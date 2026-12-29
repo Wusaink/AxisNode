@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <title>AxisNode</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">A</span><div><b>AxisNode</b><small>AI workspace</small></div></div>
+      <button id="new-chat" class="new-chat">＋ Nova conversa</button>
+      <div class="side-note">SEU ESPAÇO</div>
+      <div class="side-item active">◈ Conversa atual</div>
+      <div class="side-footer">Protótipo inicial · v0.1</div>
+    </aside>
+
+    <section class="main">
+      <header class="topbar">
+        <div><span class="status-dot"></span><b>AxisNode</b><small> · Núcleo experimental</small></div>
+        <button id="clear-chat" class="icon-button" title="Limpar conversa" aria-label="Limpar conversa">⌫</button>
+      </header>
+
+      <section id="messages" class="messages" aria-live="polite">
+        <div class="welcome" id="welcome">
+          <div class="orb">A</div>
+          <p class="eyebrow">BEM-VINDO AO AXISNODE</p>
+          <h1>Ideias viram<br><span>possibilidades.</span></h1>
+          <p class="welcome-copy">Um espaço para explorar programação, desenvolvimento de jogos e ideias.</p>
+          <div class="suggestions">
+            <button class="suggestion">Me ajude a criar um jogo 2D</button>
+            <button class="suggestion">Explique Python do zero</button>
+            <button class="suggestion">Organize uma ideia de projeto</button>
+          </div>
+        </div>
+      </section>
+
+      <form id="chat-form" class="composer">
+        <textarea id="prompt" rows="1" placeholder="Converse com a AxisNode..." autocomplete="off"></textarea>
+        <button id="send" type="submit" aria-label="Enviar mensagem">↑</button>
+      </form>
+      <p class="disclaimer">A versão atual usa respostas demonstrativas. Ainda não está conectada a um modelo de IA real.</p>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

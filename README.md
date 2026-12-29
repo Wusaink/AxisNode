@@ -1,23 +1,16 @@
-# AxisNode
+# AxisNode API
 
-Primeira base funcional do projeto AxisNode.
+Ambiente recomendado: Python 3.11 ou superior.
 
-## O que já funciona
-- Interface de conversa responsiva para celular e PC.
-- Histórico salvo localmente no navegador.
-- Botão para limpar a conversa.
-- Respostas demonstrativas em português e inglês.
-- Backend FastAPI inicial, separado da interface.
+Instalação:
+```bash
+python -m venv .venv
+pip install -r requirements.txt
+uvicorn main:app --reload
+```
 
-## Importante
-Esta versão é um **protótipo de interface e fluxo**. O motor de respostas atual é demonstrativo, não é um modelo de linguagem treinado nem tem a capacidade do ChatGPT. O backend contém um ponto de integração para conectar um modelo real depois.
+Teste:
+- GET http://127.0.0.1:8000/health
+- POST http://127.0.0.1:8000/chat com JSON {"message":"Olá"}
 
-## Abrir no celular
-Abra `frontend/index.html` no navegador ou use a pré-visualização do Acode.
-
-## Próximas etapas
-1. Conectar a interface a um backend hospedado.
-2. Adicionar autenticação e banco de dados.
-3. Conectar um modelo de IA real por meio de uma API ou modelo aberto.
-4. Implementar memória com controles de privacidade.
-5. Criar testes e proteção para qualquer execução de código.
+Antes de publicar: restringir CORS, adicionar limites de requisição, autenticação, logs sem dados sensíveis e proteção contra abuso.
