@@ -1,20 +1,30 @@
 
+import os
+import sqlite3
+from pathlib import Path
+from datetime import datetime, timezone
+
+import httpx
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from pathlib import Path
-import sqlite3
-from datetime import datetime
 
 APP_NAME = "AxisNode"
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 app = FastAPI(
     title=APP_NAME,
     version=VERSION,
-    description="Hybrid AI Core"
+    description="AxisNode AI Core"
 )
 
 DB_PATH = Path(__file__).parent / "axisnode.db"
+
+MODEL_URL = os.getenv(
+    "AI_API_URL",
+    "https://api.openai.com/v1/chat/completions"
+)
+
+MODEL_NAME = os.getenv("AI_MODEL", "gpt-4.1-mini")
 
 
 def database():
@@ -64,13 +74,12 @@ def health():
         "status": "healthy",
         "core": "ready",
         "memory": "ready",
-        "local_model": "not_configured",
-        "cloud_model": "not_configured"
+        "online_model": "configured" if os.getenv("OPENAI_API_KEY") else "awaiting_configuration"
     }
 
 
 @app.post("/chat", response_model=ChatResponse)
-def chat(request: ChatRequest):
+async def chat(request: ChatRequest):
     message = request.message.strip()
 
     if not message:
@@ -79,10 +88,59 @@ def chat(request: ChatRequest):
             detail="Message cannot be empty"
         )
 
-    response = (
-        "O núcleo da AxisNode recebeu sua mensagem. "
-        "Os motores de inteligência ainda precisam ser integrados."
-    )
+    api_key = os.getenv("OPENAI_API_KEY")
+
+    if not api_key:
+        raise HTTPException(
+            status_code=503,
+            detail="Online AI is not configured yet."
+        )
+
+    payload = {
+        "model": MODEL_NAME,
+        "messages": [
+            {
+                "role": "system",
+                "content": "Você é a AxisNode, uma assistente de IA útil, clara e competente."
+            },
+            {
+                "role": "user",
+                "content": message
+            }
+        ]
+    }
+
+    try:
+        async with httpx.AsyncClient(timeout=60) as client:
+            result = await client.post(
+                MODEL_URL,
+                headers={
+                    "Authorization": f"Bearer {api_key}",
+                    "Content-Type": "application/json"
+                },
+                json=payload
+            )
+
+        if result.status_code != 200:
+            raise HTTPException(
+                status_code=502,
+                detail="The AI provider returned an error."
+            )
+
+        data = result.json()
+        response = data["choices"][0]["message"]["content"]
+
+    except httpx.RequestError:
+        raise HTTPException(
+            status_code=502,
+            detail="Could not connect to the AI provider."
+        )
+
+    except (KeyError, IndexError, TypeError):
+        raise HTTPException(
+            status_code=502,
+            detail="Invalid response from the AI provider."
+        )
 
     with database() as db:
         db.execute(
@@ -91,30 +149,34 @@ def chat(request: ChatRequest):
             (message, response, created_at)
             VALUES (?, ?, ?)
             """,
-            (message, response, datetime.utcnow().isoformat())
+            (
+                message,
+                response,
+                datetime.now(timezone.utc).isoformat()
+            )
         )
 
     return ChatResponse(
         message=message,
         response=response,
-        engine="core",
-        status="awaiting_model"
+        engine=MODEL_NAME,
+        status="success"
     )
 
 
 @app.get("/memory")
 def get_memory():
     with database() as db:
-        rows = db.execute(
-            """
+        rows = db.execute("""
             SELECT id, message, response, created_at
             FROM conversations
             ORDER BY id DESC
             LIMIT 50
-            """
-        ).fetchall()
+        """).fetchall()
 
-    return {"conversations": [dict(row) for row in rows]}
+    return {
+        "conversations": [dict(row) for row in rows]
+    }
 
 
 @app.delete("/memory")
